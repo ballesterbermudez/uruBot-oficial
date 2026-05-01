@@ -54,3 +54,33 @@ El bot responderá con los roles asignados a ese usuario en ese servidor.
 
 - No subas el archivo `.env` al repositorio.
 - Si un token se filtra, regénéralo desde el portal de Discord Developer.
+
+## Migración de miembros
+
+El proyecto incluye un script para migrar el estado actual de miembros y guardar su avatar y roles en la base de datos.
+
+- Script: `npm run migrate:members` (ejecuta `src/scripts/migrateMembers.ts`).
+- El script guarda en la colección `member_roles` un documento por `guildId`+`userId` con campos: `username`, `avatarUrl`, `roles`, `lastUpdated`.
+- Importante: ahora el bot prioriza el avatar asociado al servidor (`GuildMember#displayAvatarURL()`); si no existe, usa el avatar global del usuario.
+
+Requisitos para la migración:
+
+- El bot debe tener el intent `GUILD_MEMBERS` habilitado en el Developer Portal y en el código.
+- Permisos en el servidor para leer miembros.
+- Variables de entorno configuradas: `DISCORD_TOKEN`, `MONGO_URI`.
+
+Ejecución (local):
+
+```bash
+npm install
+npm run migrate:members
+```
+
+Si la lista de miembros no se carga completamente, revisa los intents/privilegios y vuelve a invitar el bot con los scopes adecuados.
+
+## Notas de desarrollo
+
+- Tipo de `discord.js` usado: v14 — las llamadas a `displayAvatarURL()` prefieren el avatar del guild cuando está disponible.
+- Logs y errores se imprimen en consola mediante `ConsoleLogger`.
+
+Si quieres, puedo añadir un `README` más detallado con ejemplos de `.env` y cómo añadir secrets en GitHub Actions.
